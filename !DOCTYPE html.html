@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resumo de Notícias: Foco nos gestores</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuração da fonte Inter -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        /* Estilos básicos do Markdown para visualização */
+        .markdown-content h2 {
+            /* ATUALIZADO: Aumentar fonte, centralizar e negrito */
+            text-align: center; 
+            font-size: 1.6rem; /* Aumentado para maior destaque (Ex: text-2xl) */
+            font-weight: 700; /* Negrito Forte */
+            margin-top: 2rem; /* Aumenta margem superior */
+            margin-bottom: 1rem;
+            padding: 0.5rem 0;
+            border-bottom: 4px solid #3b82f6; /* Borda mais grossa para separação */
+            background-color: transparent; 
+            border-radius: 0; 
+            color: #1f2937; 
+        }
+        .markdown-content ul {
+            list-style-type: disc;
+            margin-left: 1.5rem;
+            padding-left: 0.5rem;
+            list-style-position: outside;
+            color: #4b5563; /* text-gray-700 */
+        }
+        .markdown-content li {
+            margin-bottom: 0.5rem;
+        }
+        /* strong é o resultado do negrito (**) no Markdown, garantindo o destaque dos pontos chave */
+        .markdown-content strong {
+            font-weight: 700; /* Garante que o negrito seja forte */
+            color: #111827; /* Cor mais escura para contraste */
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8 bg-gray-100 min-h-screen flex items-center justify-center">
+
+    <div class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 w-full max-w-2xl border border-gray-200">
+        
+        <!-- Logo e Data -->
+        <div class="flex flex-col items-center mb-6">
+            <!-- Link da imagem direto e funcional -->
+            <img 
+                id="main-logo"
+                src="https://lh3.googleusercontent.com/pw/AP1GczN-94nECzsGrP6uHucCgIVU7TIF2YYqRAQHQ03WxGq9FcejwN2qpaCXdmtF39krPifmbyo2Uz3TsV1veUqHrXr69OZIqcyU7K8CJ4GBHdC92Xj6wgkjfdPibx8GH4hIzrMcJiyubJOXJgAn_-s_P95q=w950-h633-s-no-gm" 
+                alt="Logo Contabilidade e Finanças" 
+                class="rounded-lg mb-2 w-32 h-auto max-w-full"
+            >
+            <p id="current-date" class="text-sm text-gray-500 font-medium"></p>
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl font-bold text-center text-gray-800 mb-6">
+            Resumo de Notícias: Foco nos gestores
+        </h1>
+        
+        <!-- Área de Conteúdo Dinâmico -->
+        <div id="content-area" class="space-y-6">
+            <div id="loading" class="text-center p-8 bg-gray-50 rounded-lg">
+                <p class="text-lg font-semibold text-blue-600 animate-pulse">
+                    🤖 Gerando resumo do dia... Buscando notícias recentes na web.
+                </p>
+                <div class="mt-4 h-2 w-full bg-blue-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-blue-600 transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <div id="news-content" class="markdown-content hidden">
+                <!-- O conteúdo gerado pelo Gemini será inserido aqui -->
+            </div>
+
+            <div id="error-message" class="hidden text-center p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg" role="alert">
+                <p class="font-bold">⚠️ Erro de Geração de Conteúdo</p>
+                <p>Não foi possível gerar o resumo dinâmico. Por favor, tente recarregar a página ou verifique o **Console do navegador (F12)** para o erro exato.</p>
+            </div>
+            
+            <!-- A seção de Fontes Consultadas foi removida a pedido do usuário. -->
+            
+        </div>
+
+        <p class="text-center text-sm sm:text-base text-gray-500 mt-6">
+            Atualizado em <span id="generation-time">...</span>
+        </p>
+    </div>
+
+    <!-- Modal (Mantido para links futuros) -->
+    <div id="modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-lg shadow-xl p-6 max-w-sm mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 id="modalTitle" class="text-lg font-bold">Aviso</h3>
+                <button onclick="closeModal()" class="text-gray-500 hover:text-gray-700 text-2xl font-semibold">×</button>
+            </div>
+            <p id="modalMessage" class="text-gray-700 mb-4"></p>
+            <div id="modalButtons" class="text-right">
+                <a id="modalLink" href="#" target="_blank" class="px-4 py-2 bg-blue-500 text-white rounded-lg shadow hover:bg-blue-600 transition duration-300 mr-2">Ir para a notícia</a>
+                <button onclick="closeModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg shadow hover:bg-gray-300 transition duration-300">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Helpers de Exibição ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const dateElement = document.getElementById('current-date');
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const today = new Date();
+            dateElement.textContent = today.toLocaleDateString('pt-BR', options);
+        });
+
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+        const modalLink = document.getElementById('modalLink');
+
+        function closeModal() {
+            modal.classList.add('hidden');
+        }
+
+        // --- Lógica do API e Geração de Conteúdo ---
+
+        /**
+         * Simula a espera exponencial para retentar a chamada da API.
+         */
+        const callApiWithRetry = async (payload, url, maxRetries = 5, delay = 1000) => {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (!response.ok) {
+                        if (response.status === 429 && i < maxRetries - 1) {
+                            // Too Many Requests - retry
+                            console.warn(`Tentativa ${i + 1} falhou com 429. Retentando em ${delay}ms...`);
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            delay *= 2; // Exponential backoff
+                            continue;
+                        }
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    if (i === maxRetries - 1) {
+                        console.error("API call failed after max retries:", error);
+                        throw error;
+                    }
+                    console.warn(`Tentativa ${i + 1} falhou. Retentando em ${delay}ms...`, error.message);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2; 
+                }
+            }
+        };
+        
+        // A função renderSources foi removida, pois o usuário não quer mais a área de fontes.
+
+        const fetchDailyNews = async () => {
+            const loading = document.getElementById('loading');
+            const newsContent = document.getElementById('news-content');
+            const errorMessage = document.getElementById('error-message');
+
+            loading.classList.remove('hidden');
+            newsContent.classList.add('hidden');
+            errorMessage.classList.add('hidden');
+
+            // Configurações do Gemini API
+            // PROMPT ATUALIZADO: Exige 3 pontos chave e que o PONTO CHAVE seja em NEGRITO.
+            const systemPrompt = "Atue como um analista financeiro sênior e resumista de notícias. Gere um **resumo extremamente conciso e direto** em português, formatado em Markdown, com **três** seções: 1. \"Cenário Macroeconômico\", 2. \"Impacto Fiscal e Regulatório\", e 3. \"Indicadores Chave e Setoriais\". Para cada seção, **liste exatamente 3 pontos chave**. **O texto de cada ponto deve começar com o achado principal em negrito** seguido pela análise **muito objetiva e curta**. **Ao final de cada ponto, cite a organização da fonte em parênteses**, ex: (**Queda no IPCA** - a inflação recuou 0.5% em junho. (IBGE)). Mantenha a linguagem profissional e focada em gestão. **NÃO** inclua links ou referências de rodapé no texto do resumo.";
+            const userQuery = "Quais são as notícias de economia e gestão mais importantes e recentes do Brasil para hoje?";
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                tools: [{ "google_search": {} }], // Habilita o Google Search para resultados em tempo real
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+            };
+
+            try {
+                const result = await callApiWithRetry(payload, apiUrl);
+                
+                const candidate = result.candidates?.[0];
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    const text = candidate.content.parts[0].text;
+                    
+                    // 1. Extrai o texto gerado
+                    newsContent.innerHTML = marked.parse(text); 
+                    newsContent.classList.remove('hidden');
+
+                    // 2. A extração e renderização de fontes permanece removida.
+
+                } else {
+                    errorMessage.classList.remove('hidden');
+                    console.error("Resposta da API vazia ou com formato inesperado:", result);
+                }
+            } catch (error) {
+                errorMessage.classList.remove('hidden');
+                console.error("Falha na chamada da API:", error);
+            } finally {
+                loading.classList.add('hidden');
+                document.getElementById('generation-time').textContent = new Date().toLocaleTimeString('pt-BR');
+            }
+        };
+        
+        // Inclui a biblioteca marked para converter Markdown (retorno da API) para HTML
+        const markedScript = document.createElement('script');
+        // CORRIGIDA a URL para a versão 12.0.2 do marked.min.js
+        markedScript.src = "https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js";
+        
+        // Se o erro persistir, descomente a linha abaixo e comente a linha acima para usar uma CDN diferente
+        // markedScript.src = "https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js";
+
+        // FIX CRUCIAL: A busca SÓ COMEÇA quando o conversor de Markdown estiver carregado.
+        markedScript.onload = fetchDailyNews;
+        
+        markedScript.onerror = () => {
+            const loading = document.getElementById('loading');
+            const errorMessage = document.getElementById('error-message');
+            loading.classList.add('hidden');
+            errorMessage.classList.remove('hidden');
+            errorMessage.querySelector('p:last-child').textContent = "Erro grave: Falha ao carregar o conversor de texto. Por favor, tente recarregar ou use a URL alternativa comentada no código (cdn.jsdelivr.net) se estiver hospedando em um servidor.";
+        };
+
+        document.head.appendChild(markedScript);
+    </script>
+</body>
+</html>
